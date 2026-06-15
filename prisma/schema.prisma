@@ -6,3 +6,41 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model usuarios {
+  id            Int       @id @default(autoincrement())
+  nome          String
+  email         String    @unique
+  senha         String
+  criado_em     DateTime  @default(now()) @db.Timestamptz(6)
+  modificado_em DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  tarefas       tarefas[]
+}
+
+model tarefas {
+  id            Int              @id @default(autoincrement())
+  id_usuario    Int
+  titulo        String
+  descricao     String
+  status        StatusTarefa?     @default(PENDENTE)
+  prioridade    PrioridadeTarefa
+  data_limite   DateTime
+  criado_em     DateTime         @default(now()) @db.Timestamptz(6)
+  modificado_em DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+
+  usuario usuarios @relation(fields: [id_usuario], references: [id])
+}
+
+enum StatusTarefa {
+  PENDENTE
+  EM_PROGRESSO
+  CONCLUIDA
+  ARQUIVADA
+}
+
+enum PrioridadeTarefa {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
