@@ -22,7 +22,7 @@ model tarefas {
   id_usuario    Int
   titulo        String
   descricao     String
-  status        StatusTarefa?     @default(PENDENTE)
+  status        StatusTarefa?    @default(PENDENTE)
   prioridade    PrioridadeTarefa
   data_limite   DateTime
   criado_em     DateTime         @default(now()) @db.Timestamptz(6)
