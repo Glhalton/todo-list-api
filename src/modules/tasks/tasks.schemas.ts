@@ -13,7 +13,7 @@ export const taskCreateBodySchema = z.object({
   titulo: z.string(),
   descricao: z.string(),
   prioridade: z.enum(PrioridadeTarefa),
-  data_limite: z.date(),
+  data_limite: z.coerce.date(),
 });
 
 export const taskUpdateBodySchema = z.object({

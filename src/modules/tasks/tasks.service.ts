@@ -35,7 +35,7 @@ export const createTaskService = async ({
 
 export const updateTaskService = async (
   id: number,
-  { data_limite, descricao, prioridade, titulo }: TaskUpdateBody,
+  { data_limite, descricao, prioridade, titulo, status }: TaskUpdateBody,
 ) => {
   const taskUpdated = await prisma.tarefas.update({
     where: { id },
@@ -44,6 +44,7 @@ export const updateTaskService = async (
       descricao,
       prioridade,
       titulo,
+      status
     },
   });
 
