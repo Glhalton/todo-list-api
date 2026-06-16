@@ -11,6 +11,7 @@ import {
   listUsersService,
   updateUserService,
 } from "./users.service";
+import { prisma } from "../../lib/prisma";
 
 export async function getUserController(
   request: FastifyRequest,
@@ -50,6 +51,14 @@ export async function createUserController(
 ) {
   try {
     const { email, nome, senha } = userCreateBodySchema.parse(request.body);
+
+    const exist = await prisma.usuarios.findUnique({ where: { email } });
+
+    if (exist) {
+      return reply
+        .status(409)
+        .send({ message: "Email já cadastrado no sistema" });
+    }
 
     const user = await createUserService({
       email,

@@ -23,7 +23,7 @@ export async function getTaskController(
     const task = await getTaskService(id);
 
     if (!task) {
-      return reply.status(404).send({ message: "Usuário não encontrado" });
+      return reply.status(404).send({ message: "Tarefa não encontrada" });
     }
 
     return reply.status(200).send(task);
@@ -79,13 +79,13 @@ export async function updateTaskController(
 ) {
   try {
     const { id } = taskParamsSchema.parse(request.params);
-    const { data_limite, descricao, prioridade, titulo } =
+    const { data_limite, descricao, prioridade, titulo, status } =
       taskUpdateBodySchema.parse(request.body);
 
     const task = await getTaskService(id);
 
     if (!task) {
-      return reply.status(404).send({ message: "Tarefa não encontrado" });
+      return reply.status(404).send({ message: "Tarefa não encontrada" });
     }
 
     const taskUpdated = await updateTaskService(id, {
@@ -93,6 +93,7 @@ export async function updateTaskController(
       descricao,
       prioridade,
       titulo,
+      status,
     });
 
     return reply.status(200).send(taskUpdated);
@@ -111,7 +112,7 @@ export async function deleteTaskController(
     const task = await getTaskService(id);
 
     if (!task) {
-      return reply.status(404).send({ message: "Tarefa não encontrado" });
+      return reply.status(404).send({ message: "Tarefa não encontrada" });
     }
 
     const taskDeleted = await deleteTaskService(id);
