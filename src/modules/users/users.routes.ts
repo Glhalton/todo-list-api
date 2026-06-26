@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import {
   createUserController,
   deleteUserController,
@@ -6,15 +7,94 @@ import {
   listUsersController,
   updateUserController,
 } from "./users.controller";
+import {
+  messageResponseSchema,
+  userCreateBodySchema,
+  userResponseSchema,
+  usersListResponseSchema,
+  usersParamsSchema,
+  userUpdateBodySchema,
+} from "./users.schemas";
 
 export default async function usersRoutes(app: FastifyInstance) {
-  app.get("/:id", getUserController);
+  const route = app.withTypeProvider<ZodTypeProvider>();
 
-  app.get("/", listUsersController);
+  route.get(
+    "/:id",
+    {
+      schema: {
+        tags: ["Usuários"],
+        summary: "Buscar um usuário pelo ID",
+        params: usersParamsSchema,
+        response: {
+          200: userResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    getUserController,
+  );
 
-  app.post("/", createUserController);
+  route.get(
+    "/",
+    {
+      schema: {
+        tags: ["Usuários"],
+        summary: "Listar todos os usuários",
+        response: {
+          200: usersListResponseSchema,
+        },
+      },
+    },
+    listUsersController,
+  );
 
-  app.patch("/:id", updateUserController);
+  route.post(
+    "/",
+    {
+      schema: {
+        tags: ["Usuários"],
+        summary: "Criar um novo usuário",
+        body: userCreateBodySchema,
+        response: {
+          201: userResponseSchema,
+          409: messageResponseSchema,
+        },
+      },
+    },
+    createUserController,
+  );
 
-  app.delete("/:id", deleteUserController);
+  route.patch(
+    "/:id",
+    {
+      schema: {
+        tags: ["Usuários"],
+        summary: "Atualizar um usuário existente",
+        params: usersParamsSchema,
+        body: userUpdateBodySchema,
+        response: {
+          200: userResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    updateUserController,
+  );
+
+  route.delete(
+    "/:id",
+    {
+      schema: {
+        tags: ["Usuários"],
+        summary: "Remover um usuário",
+        params: usersParamsSchema,
+        response: {
+          200: userResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    deleteUserController,
+  );
 }

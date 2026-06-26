@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import {
   createTaskController,
   deleteTaskController,
@@ -6,15 +7,94 @@ import {
   listTasksController,
   updateTaskController,
 } from "./tasks.controller";
+import {
+  messageResponseSchema,
+  taskCreateBodySchema,
+  taskParamsSchema,
+  taskResponseSchema,
+  tasksListResponseSchema,
+  taskUpdateBodySchema,
+} from "./tasks.schemas";
 
 export default async function tasksRoutes(app: FastifyInstance) {
-  app.get("/:id", getTaskController);
+  const route = app.withTypeProvider<ZodTypeProvider>();
 
-  app.get("/", listTasksController);
+  route.get(
+    "/:id",
+    {
+      schema: {
+        tags: ["Tarefas"],
+        summary: "Buscar uma tarefa pelo ID",
+        params: taskParamsSchema,
+        response: {
+          200: taskResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    getTaskController,
+  );
 
-  app.post("/", createTaskController);
+  route.get(
+    "/",
+    {
+      schema: {
+        tags: ["Tarefas"],
+        summary: "Listar todas as tarefas",
+        response: {
+          200: tasksListResponseSchema,
+        },
+      },
+    },
+    listTasksController,
+  );
 
-  app.patch("/:id", updateTaskController);
+  route.post(
+    "/",
+    {
+      schema: {
+        tags: ["Tarefas"],
+        summary: "Criar uma nova tarefa",
+        body: taskCreateBodySchema,
+        response: {
+          201: taskResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    createTaskController,
+  );
 
-  app.delete("/:id", deleteTaskController);
+  route.patch(
+    "/:id",
+    {
+      schema: {
+        tags: ["Tarefas"],
+        summary: "Atualizar uma tarefa existente",
+        params: taskParamsSchema,
+        body: taskUpdateBodySchema,
+        response: {
+          200: taskResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    updateTaskController,
+  );
+
+  route.delete(
+    "/:id",
+    {
+      schema: {
+        tags: ["Tarefas"],
+        summary: "Remover uma tarefa",
+        params: taskParamsSchema,
+        response: {
+          200: taskResponseSchema,
+          404: messageResponseSchema,
+        },
+      },
+    },
+    deleteTaskController,
+  );
 }
